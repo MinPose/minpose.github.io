@@ -387,16 +387,11 @@ figure img { display: block; width: 100%; max-width: 40rem; height: auto; margin
   <section class="screen" id="trailer" aria-label="Trailer">
     <div class="screen-inner">
       <div class="player">
-        <!-- final page:
         <video controls preload="metadata" playsinline poster="assets/trailer_poster.jpg">
           <source src="videos/minpose_trailer.mp4" type="video/mp4">
-        </video> -->
-        <div class="placeholder">
-          <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="28" cy="28" r="27"/><path d="M23 18l15 10-15 10z" stroke-linejoin="round"/></svg>
-          <span><strong>Trailer</strong><br>The video will be added soon.</span>
-        </div>
+        </video>
       </div>
-      <p class="caption">Trailer &middot; 1 minute &middot; no sound</p>
+      <p class="caption">Trailer &middot; 1:03 minutes &middot; no sound &middot; <a href="videos/minpose_trailer.mp4">MP4 file</a>, 6 MB</p>
     </div>
   </section>
 </div>
@@ -429,33 +424,29 @@ figure img { display: block; width: 100%; max-width: 40rem; height: auto; margin
       <div class="text"><h2>Demo video</h2></div>
       <div class="wide">
         <div class="player" id="demo-player">
-          <!-- final page:
           <video id="demo-video" controls preload="metadata" playsinline poster="assets/demo_poster.jpg">
             <source src="videos/minpose_demo.mp4" type="video/mp4">
-          </video> -->
-          <div class="placeholder">
-            <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="28" cy="28" r="27"/><path d="M23 18l15 10-15 10z" stroke-linejoin="round"/></svg>
-            <span><strong id="demo-label">Demo video</strong><br>The video will be added soon.</span>
-          </div>
+          </video>
         </div>
         <!-- chapter strip: one segment per chapter, width = duration (--d in seconds). Mouse shortcut only, the list
              below is the accessible control. -->
         <div class="strip" aria-hidden="true">
-          <button tabindex="-1" data-t="0" style="--d:7" title="0:00 Title"></button>
-          <button tabindex="-1" data-t="7" style="--d:38" title="0:07 Motivation"></button>
-          <button tabindex="-1" data-t="45" style="--d:32" title="0:45 Only keypoints as input"></button>
-          <button tabindex="-1" data-t="77" style="--d:27.8" title="1:17 How MinPose works"></button>
-          <button tabindex="-1" data-t="104.8" style="--d:23.6" title="1:45 MinPose over eleven datasets"></button>
-          <button tabindex="-1" data-t="128.4" style="--d:64.3" title="2:08 Example: trained on VID, tested on CHAD-S"></button>
-          <button tabindex="-1" data-t="192.7" style="--d:62.2" title="3:13 Example: trained on BOSS-S, tested on VID"></button>
-          <button tabindex="-1" data-t="254.9" style="--d:19.7" title="4:15 Leave-one-dataset-out"></button>
-          <button tabindex="-1" data-t="274.6" style="--d:48.3" title="4:35 Example: BOSS-S left out of training"></button>
-          <button tabindex="-1" data-t="322.9" style="--d:23.8" title="5:23 Keypoints in units of body size"></button>
-          <button tabindex="-1" data-t="346.7" style="--d:20" title="5:47 Comparison with RGB and skeleton models"></button>
-          <button tabindex="-1" data-t="366.7" style="--d:47.9" title="6:07 Cameras that output keypoints"></button>
-          <button tabindex="-1" data-t="414.6" style="--d:45.4" title="6:55 Conclusion"></button>
+          <button tabindex="-1" data-t="0" style="--d:9" title="0:00 Title"></button>
+          <button tabindex="-1" data-t="9" style="--d:38" title="0:09 Motivation"></button>
+          <button tabindex="-1" data-t="47" style="--d:34.1" title="0:47 Only keypoints as input"></button>
+          <button tabindex="-1" data-t="81.1" style="--d:26.4" title="1:21 How MinPose works"></button>
+          <button tabindex="-1" data-t="107.5" style="--d:41.4" title="1:47 MinPose over eleven datasets"></button>
+          <button tabindex="-1" data-t="148.9" style="--d:78.1" title="2:28 Example: trained on VID, tested on CHAD-S"></button>
+          <button tabindex="-1" data-t="227" style="--d:61.6" title="3:46 Example: trained on BOSS-S, tested on VID"></button>
+          <button tabindex="-1" data-t="288.5" style="--d:16.2" title="4:48 Leave-one-dataset-out"></button>
+          <button tabindex="-1" data-t="304.7" style="--d:48.6" title="5:04 Example: BOSS-S left out of training"></button>
+          <button tabindex="-1" data-t="353.3" style="--d:23" title="5:53 Keypoints in units of body size"></button>
+          <button tabindex="-1" data-t="376.3" style="--d:40.3" title="6:16 Comparison with RGB and skeleton models"></button>
+          <button tabindex="-1" data-t="416.6" style="--d:35.6" title="6:56 Complete path on a Jetson AGX Thor"></button>
+          <button tabindex="-1" data-t="452.2" style="--d:26.6" title="7:32 Cameras that output keypoints"></button>
+          <button tabindex="-1" data-t="478.8" style="--d:46.7" title="7:58 Conclusion"></button>
         </div>
-        <p class="caption">Supplementary video (7:40 minutes, no sound). It shows how MinPose works and how it
+        <p class="caption">Supplementary video (8:45 minutes, no sound, <a href="videos/minpose_demo.mp4">MP4 file</a>, 32 MB). It shows how MinPose works and how it
           transfers between datasets, with test clips and the predictions of the trained models. Real incidents are
           shown blurred or as keypoints only.</p>
 
@@ -463,28 +454,29 @@ figure img { display: block; width: 100%; max-width: 40rem; height: auto; margin
           <div>
             <h3>Context</h3>
             <ol>
-              <li><a href="#demo" data-t="7"><span class="time">0:07</span><span>Motivation</span></a></li>
-              <li><a href="#demo" data-t="45"><span class="time">0:45</span><span>Only keypoints as input</span></a></li>
+              <li><a href="#demo" data-t="9"><span class="time">0:09</span><span>Motivation</span></a></li>
+              <li><a href="#demo" data-t="47"><span class="time">0:47</span><span>Only keypoints as input</span></a></li>
             </ol>
           </div>
           <div>
             <h3>Content</h3>
             <ol class="two">
-              <li><a href="#demo" data-t="77"><span class="time">1:17</span><span>How MinPose works</span></a></li>
-              <li><a href="#demo" data-t="104.8"><span class="time">1:45</span><span>MinPose over eleven datasets</span></a></li>
-              <li><a href="#demo" data-t="128.4"><span class="time">2:08</span><span>Example: trained on VID, tested on CHAD-S</span></a></li>
-              <li><a href="#demo" data-t="192.7"><span class="time">3:13</span><span>Example: trained on BOSS-S, tested on VID</span></a></li>
-              <li><a href="#demo" data-t="254.9"><span class="time">4:15</span><span>Leave-one-dataset-out</span></a></li>
-              <li><a href="#demo" data-t="274.6"><span class="time">4:35</span><span>Example: BOSS-S left out of training</span></a></li>
-              <li><a href="#demo" data-t="322.9"><span class="time">5:23</span><span>Keypoints in units of body size</span></a></li>
-              <li><a href="#demo" data-t="346.7"><span class="time">5:47</span><span>Comparison with RGB and skeleton models</span></a></li>
-              <li><a href="#demo" data-t="366.7"><span class="time">6:07</span><span>Cameras that output keypoints</span></a></li>
+              <li><a href="#demo" data-t="81.1"><span class="time">1:21</span><span>How MinPose works</span></a></li>
+              <li><a href="#demo" data-t="107.5"><span class="time">1:47</span><span>MinPose over eleven datasets</span></a></li>
+              <li><a href="#demo" data-t="148.9"><span class="time">2:28</span><span>Example: trained on VID, tested on CHAD-S</span></a></li>
+              <li><a href="#demo" data-t="227"><span class="time">3:46</span><span>Example: trained on BOSS-S, tested on VID</span></a></li>
+              <li><a href="#demo" data-t="288.5"><span class="time">4:48</span><span>Leave-one-dataset-out</span></a></li>
+              <li><a href="#demo" data-t="304.7"><span class="time">5:04</span><span>Example: BOSS-S left out of training</span></a></li>
+              <li><a href="#demo" data-t="353.3"><span class="time">5:53</span><span>Keypoints in units of body size</span></a></li>
+              <li><a href="#demo" data-t="376.3"><span class="time">6:16</span><span>Comparison with RGB and skeleton models</span></a></li>
+              <li><a href="#demo" data-t="416.6"><span class="time">6:56</span><span>Complete path on a Jetson AGX Thor</span></a></li>
+              <li><a href="#demo" data-t="452.2"><span class="time">7:32</span><span>Cameras that output keypoints</span></a></li>
             </ol>
           </div>
           <div>
             <h3>Conclusion</h3>
             <ol>
-              <li><a href="#demo" data-t="414.6"><span class="time">6:55</span><span>Conclusion</span></a></li>
+              <li><a href="#demo" data-t="478.8"><span class="time">7:58</span><span>Conclusion</span></a></li>
             </ol>
           </div>
         </div>
