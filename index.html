@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>MinPose: A lightweight keypoint classifier for cross-domain violence detection in public spaces</title>
+<link rel="preload" href="assets/fonts/CalSans-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Project page of an anonymous manuscript under review. Videos will be added soon. -->
 <style>
 /* ------------------------------------------------------------------------------------------------------------------
@@ -46,15 +48,16 @@
   /* title reveal */
   --title-time: 3s;
   --ls-start: .25em;
-  --ls-end: -.03em;             /* Cal Sans: 0em. The system fonts used here need -.03em. */
+  --ls-end: 0em;                /* Cal Sans */
   --slit-open: 1.24em;          /* final height of the visible band */
   --slit-shift: .06em;          /* moves the band from the middle of the line box to the middle of the capitals */
 }
 
-/* Final page: put the two font files next to index.html and switch this on.
-@font-face { font-family: "Cal Sans"; src: url("fonts/CalSans-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Inter"; src: url("fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-*/
+/* Self-hosted fonts (SIL Open Font License 1.1, licence files in assets/fonts). The wordmark waits for its font
+   (block), so the title reveal never starts in a fallback font. */
+@font-face { font-family: "Cal Sans"; src: url("assets/fonts/CalSans-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Inter"; src: url("assets/fonts/Inter-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 
 /* ------------------------------------------------------------------------------------------------------------------
    Base
