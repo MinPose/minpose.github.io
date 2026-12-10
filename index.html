@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en" data-variant="dunkel">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MinPose: A lightweight keypoint classifier for cross-domain violence detection in public spaces</title>
+<!-- Project page of an anonymous manuscript under review. Videos will be added soon. -->
+<style>
+/* ------------------------------------------------------------------------------------------------------------------
+   Tokens
+   ------------------------------------------------------------------------------------------------------------------ */
+:root {
+  /* film: hero, trailer, video frames, footer */
+  --film-bg: #0A0A0B;
+  --film-surface: #151517;
+  --film-line: rgba(244, 244, 245, .16);
+  --film-text: #F4F4F5;
+  --film-text-2: #A1A1AA;
+  --film-text-3: #8B8B94;
+  /* paper: everything that is read */
+  --paper-bg: #FFFFFF;
+  --paper-soft: #F0F0F2;        /* slate 7 %, the grey of the paper figures */
+  --paper-line: #D9D9DE;        /* grid colour of the paper figures */
+  --ink: #2B2D42;               /* slate */
+  --ink-2: #5A5C6E;
+  --link: #3F3674;              /* indigo */
+  /* palette of the paper figures, for data only */
+  --yellow: #F5D142; --orange: #DB7E40; --crimson: #C93852; --plum: #6F2B59;
+  --indigo: #3F3674; --slate: #2B2D42; --blue: #5DA5DA; --green: #60BD68;
+
+  /* fonts: the first name of each list is the self-hosted file of the final page (see @font-face note below) */
+  --font-display: "Cal Sans", "Century Gothic", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, Menlo, monospace;
+
+  --w-text: 46rem;              /* 736 px, about 75 characters per line */
+  --w-media: 67.5rem;           /* 1080 px, videos and figures */
+  --gutter: 24px;
+  --space-section: 96px;
+
+  --ease-title: cubic-bezier(0, 0, .58, 1);     /* CSS ease-out, as on the reference page */
+  --ease-ui: cubic-bezier(.2, 0, 0, 1);
+  --t-ui: 140ms;
+
+  /* title reveal */
+  --title-time: 3s;
+  --ls-start: .25em;
+  --ls-end: -.03em;             /* Cal Sans: 0em. The system fonts used here need -.03em. */
+  --slit-open: 1.24em;          /* final height of the visible band */
+  --slit-shift: .06em;          /* moves the band from the middle of the line box to the middle of the capitals */
+}
+
+/* Final page: put the two font files next to index.html and switch this on.
+@font-face { font-family: "Cal Sans"; src: url("fonts/CalSans-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+*/
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0;
+  background: var(--film-bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 1.0625rem;         /* 17 px */
+  line-height: 1.65;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, p, ol, ul, figure, pre { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+::selection { background: var(--ink); color: #fff; }
+.film ::selection, .credits ::selection { background: var(--film-text); color: var(--film-bg); }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.skip {
+  position: absolute; left: 16px; top: -48px; z-index: 10; padding: 8px 14px;
+  background: var(--film-text); color: var(--film-bg); border-radius: 4px; text-decoration: none;
+}
+.skip:focus { top: 16px; }
+
+/* Cursor and focus: the native cursor stays. Hover and focus states do the work. */
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 3px; }
+a { color: inherit; }
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Film zone: hero and trailer
+   ------------------------------------------------------------------------------------------------------------------ */
+.film { background: var(--film-bg); color: var(--film-text); color-scheme: dark; }
+
+.hero {
+  position: relative;
+  min-height: 100vh; min-height: 100svh;
+  display: grid; place-items: center;
+  padding: 72px var(--gutter);
+  overflow: hidden;             /* the wide letter-spacing at the start must not create a scroll bar */
+}
+.hero-inner { display: grid; justify-items: center; text-align: center; width: 100%; }
+
+.hero-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; font-size: .875rem; }
+.hero-nav a {
+  color: var(--film-text-2); text-decoration: none; padding: 6px 0;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: color var(--t-ui) var(--ease-ui), background-size 180ms var(--ease-ui);
+}
+.hero-nav a:hover, .hero-nav a:focus-visible { color: var(--film-text); background-size: 100% 1px; }
+
+.hero-title { font-weight: inherit; font-size: inherit; display: grid; justify-items: center; width: 100%; }
+.wordmark-box {
+  position: relative; display: block; width: 100%;
+  margin: clamp(20px, 4vh, 44px) 0 clamp(24px, 5vh, 52px);
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(3.25rem, 14vw, 8rem);        /* 128 px on a desktop, as on the reference page */
+  line-height: 1;
+}
+.wordmark {
+  display: block; white-space: nowrap; cursor: default;
+  letter-spacing: var(--ls-end); text-indent: var(--ls-end);   /* the indent keeps the word centred */
+}
+.rule {
+  position: absolute; left: 50%; top: calc(50% + var(--slit-shift));
+  width: 100vw; height: 1px; margin-left: -50vw; opacity: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(212, 212, 216, 0), rgba(212, 212, 216, .5), rgba(212, 212, 216, 0));
+}
+.hero-sub {
+  display: block; max-width: 52rem;
+  font-family: var(--font-text); font-weight: 400; font-size: clamp(1rem, 1.9vw, 1.25rem); line-height: 1.45;
+  color: var(--film-text-2); text-wrap: balance;
+}
+.nb { white-space: nowrap; }
+.hero-note { margin-top: 20px; font-size: .875rem; color: var(--film-text-3); }
+.hero-next {
+  position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
+  display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 14px;
+  font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+  color: var(--film-text-3); transition: color var(--t-ui) var(--ease-ui);
+}
+.hero-next:hover { color: var(--film-text); }
+.hero-next svg { width: 18px; height: 18px; transition: transform 180ms var(--ease-ui); }
+.hero-next:hover svg { transform: translateY(3px); }
+
+/* The reveal. Motion only if the visitor has not asked for less. Without it the final state is shown at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark { animation: wordmark var(--title-time) var(--ease-title) both; }
+  .rule-top    { animation: rule-from-right var(--title-time) ease-in-out both, rule-up var(--title-time) var(--ease-title) both; }
+  .rule-bottom { animation: rule-from-left var(--title-time) ease-in-out both, rule-down var(--title-time) var(--ease-title) both; }
+  .hero-nav, .hero-sub, .hero-note, .hero-next { animation: fade-in var(--title-time) ease-in-out both; }
+}
+@keyframes wordmark {
+  0% {
+    letter-spacing: var(--ls-start); text-indent: var(--ls-start); opacity: 0;
+    clip-path: inset(calc(50% + var(--slit-shift)) -1em calc(50% - var(--slit-shift)));
+  }
+  25% { opacity: 0; clip-path: inset(calc(50% + var(--slit-shift)) -1em calc(50% - var(--slit-shift))); }
+  80% { opacity: 1; }
+  100% {
+    letter-spacing: var(--ls-end); text-indent: var(--ls-end); opacity: 1;
+    clip-path: inset(calc(50% + var(--slit-shift) - var(--slit-open) / 2) -1em calc(50% - var(--slit-shift) - var(--slit-open) / 2));
+  }
+}
+@keyframes rule-from-right { 0% { translate: 100% 0; opacity: 0; } 30% { translate: 0 0; opacity: 1; } 100% { translate: 0 0; opacity: 0; } }
+@keyframes rule-from-left  { 0% { translate: -100% 0; opacity: 0; } 30% { translate: 0 0; opacity: 1; } 100% { translate: 0 0; opacity: 0; } }
+@keyframes rule-up   { 0%, 25% { transform: translateY(0); } 100% { transform: translateY(calc(var(--slit-open) / -2)); } }
+@keyframes rule-down { 0%, 25% { transform: translateY(0); } 100% { transform: translateY(calc(var(--slit-open) / 2)); } }
+@keyframes fade-in { 0%, 75% { opacity: 0; } 100% { opacity: 1; } }
+
+/* Hand-over on scroll: the title group dims while the trailer comes up. Browsers without scroll timelines skip it. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-inner { animation: hero-leave linear both; animation-timeline: scroll(root block); animation-range: 0px 80vh; }
+  }
+}
+@keyframes hero-leave { to { opacity: .12; } }
+
+@media (forced-colors: active) { .rule { display: none; } }
+
+/* trailer */
+.screen { padding: 0 var(--gutter) var(--space-section); }
+.screen-inner, .wide { max-width: var(--w-media); margin-inline: auto; }
+.player {
+  position: relative; aspect-ratio: 16 / 9; width: 100%;
+  background: #000; border: 1px solid var(--film-line); border-radius: 4px; overflow: hidden;
+  display: grid; place-items: center; color: var(--film-text-3); color-scheme: dark;
+}
+.player video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.placeholder { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 16px; font-size: .9375rem; }
+.placeholder svg { width: 56px; height: 56px; }
+.placeholder strong { color: var(--film-text); font-weight: 600; }
+.caption { margin-top: 12px; font-size: .9375rem; color: var(--film-text-3); }
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Paper zone
+   ------------------------------------------------------------------------------------------------------------------ */
+.paper { background: var(--paper-bg); color: var(--ink); color-scheme: light; }
+
+.bar {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--paper-bg); border-bottom: 1px solid var(--paper-line);
+}
+.bar-inner {
+  max-width: var(--w-media); margin-inline: auto; padding: 0 var(--gutter); height: 56px;
+  display: flex; align-items: center; gap: 28px;
+}
+.bar-mark { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; letter-spacing: -.02em; text-decoration: none; }
+.bar-links { display: flex; gap: 24px; margin-left: auto; font-size: .9375rem; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.bar-links a { color: var(--ink-2); text-decoration: none; padding: 16px 0; transition: color var(--t-ui) var(--ease-ui); }
+.bar-links a:hover { color: var(--ink); }
+.chip {
+  flex: none; font-size: .8125rem; color: var(--ink-2); cursor: default;
+  padding: 4px 12px; border: 1px solid var(--paper-line); border-radius: 999px; white-space: nowrap;
+}
+
+.paper section { padding: var(--space-section) var(--gutter) 0; }
+.paper section:last-of-type { padding-bottom: var(--space-section); }
+.text { max-width: var(--w-text); margin-inline: auto; }
+h2 { font-family: var(--font-text); font-size: 1.75rem; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; margin-bottom: 28px; text-align: center; }
+.paper p + p { margin-top: 16px; }
+.paper p a, .paper figcaption a {
+  color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em;
+  text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent);
+  transition: text-decoration-color var(--t-ui) var(--ease-ui);
+}
+.paper p a:hover, .paper figcaption a:hover { text-decoration-color: var(--link); }
+.abstract { hyphens: auto; text-wrap: pretty; }
+.paper .caption, figcaption { color: var(--ink-2); font-size: .9375rem; line-height: 1.55; margin-top: 16px; max-width: var(--w-text); margin-inline: auto; }
+
+/* demo video with chapters */
+.strip { display: flex; gap: 2px; margin-top: 10px; height: 20px; align-items: center; }
+.strip button {
+  flex: var(--d) 1 0; min-width: 3px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer;
+}
+.strip button::before {
+  content: ""; display: block; height: 6px; border-radius: 1px; background: var(--paper-line);
+  transition: background-color var(--t-ui) var(--ease-ui), height var(--t-ui) var(--ease-ui);
+}
+.strip button.is-past::before { background: var(--ink-2); }
+.strip button.is-active::before, .strip button:hover::before { background: var(--ink); height: 10px; }
+
+.chapters { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: 8px 32px; align-items: start; }
+.chapters .two { columns: 2; column-gap: 16px; }
+.chapters li { break-inside: avoid; }
+.chapters h3 {
+  font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2);
+  padding: 0 10px 6px; margin-bottom: 4px; border-bottom: 1px solid var(--paper-line);
+}
+.chapters a {
+  display: grid; grid-template-columns: 3.25em 1fr; gap: 8px; align-items: baseline;
+  padding: 7px 10px; border-radius: 6px; text-decoration: none; font-size: .9375rem; line-height: 1.4;
+  box-shadow: inset 2px 0 0 transparent;
+  transition: background-color var(--t-ui) var(--ease-ui), box-shadow var(--t-ui) var(--ease-ui);
+}
+.chapters a:hover { background: var(--paper-soft); }
+.chapters a.is-active { background: var(--paper-soft); box-shadow: inset 2px 0 0 var(--ink); font-weight: 600; }
+.chapters .time { color: var(--ink-2); font-variant-numeric: tabular-nums; font-weight: 400; }
+
+/* figure */
+.figure-frame {
+  max-width: 40rem; margin-inline: auto; aspect-ratio: 4 / 5;
+  background: var(--paper-soft); border: 1px dashed var(--paper-line); border-radius: 4px;
+  display: grid; place-items: center; color: var(--ink-2); font-size: .9375rem; text-align: center; padding: 16px;
+}
+figure img { display: block; width: 100%; max-width: 40rem; height: auto; margin-inline: auto; }
+
+/* code and citation */
+.note-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.note-grid > * { min-width: 0; }        /* lets the BibTeX block scroll sideways instead of widening the page */
+.box { background: var(--paper-soft); border-radius: 6px; padding: 20px 24px; }
+.box h3 { font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 10px; }
+.box pre {
+  font-family: var(--font-mono); font-size: .8125rem; line-height: 1.6; white-space: pre; overflow-x: auto;
+  user-select: all;
+}
+.box-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.copy {
+  font: inherit; font-size: .8125rem; color: var(--ink-2); background: none; cursor: pointer;
+  border: 1px solid var(--paper-line); border-radius: 999px; padding: 2px 12px;
+  transition: color var(--t-ui) var(--ease-ui), border-color var(--t-ui) var(--ease-ui);
+}
+.copy:hover { color: var(--ink); border-color: var(--ink-2); }
+
+/* footer: the film closes the page */
+.credits { background: var(--film-bg); color: var(--film-text-3); color-scheme: dark; padding: 56px var(--gutter) 64px; font-size: .875rem; }
+.credits-inner { max-width: var(--w-media); margin-inline: auto; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: baseline; }
+.credits .bar-mark { color: var(--film-text); }
+.credits a { margin-left: auto; color: var(--film-text-2); text-decoration: none; transition: color var(--t-ui) var(--ease-ui); }
+.credits a:hover { color: var(--film-text); }
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Small screens
+   ------------------------------------------------------------------------------------------------------------------ */
+@media (max-width: 820px) {
+  :root { --space-section: 64px; --gutter: 20px; }
+  body { font-size: 1rem; }
+  .chapters { grid-template-columns: 1fr; gap: 20px; }
+  .chapters .two { columns: 1; }
+  .chapters a { padding: 11px 10px; }            /* touch targets of at least 44 px */
+  .note-grid { grid-template-columns: 1fr; }
+  .bar-inner { gap: 16px; }
+  .chip { display: none; }
+  h2 { font-size: 1.5rem; }
+}
+@media (max-width: 560px) {
+  .screen { padding-inline: 0; }
+  .screen .player { border-left: 0; border-right: 0; border-radius: 0; }
+  .screen .caption { padding-inline: var(--gutter); }
+  .strip { display: none; }
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Variant B "Kino": everything dark, hero as on the reference page (gradient, drifting dots, mouse hint)
+   ------------------------------------------------------------------------------------------------------------------ */
+#stars, .mouse { display: none; }
+[data-variant="kino"] {
+  --paper-bg: #0A0A0B; --paper-soft: #151517; --paper-line: #2E2E33;
+  --ink: #E4E4E7; --ink-2: #A1A1AA; --link: #E4E4E7;
+}
+[data-variant="kino"] .paper { color-scheme: dark; }
+[data-variant="kino"] ::selection { background: var(--film-text); color: var(--film-bg); }
+[data-variant="kino"] .hero { background: linear-gradient(to top left, #000, rgba(82, 82, 91, .2), #000); }
+[data-variant="kino"] #stars { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+[data-variant="kino"] .hero-inner { position: relative; }
+[data-variant="kino"] .hero-next span, [data-variant="kino"] .hero-next svg { display: none; }
+[data-variant="kino"] .mouse {
+  display: block; width: 24px; height: 40px; border: 2px solid var(--film-text-2); border-radius: 14px; position: relative;
+}
+[data-variant="kino"] .mouse::before {
+  content: ""; position: absolute; left: 50%; top: 7px; width: 6px; height: 6px; margin-left: -3px;
+  border-radius: 50%; background: var(--film-text-2);
+}
+[data-variant="kino"] .figure-frame { background: #fff; border-style: solid; color: #5A5C6E; }
+[data-variant="kino"] .strip button.is-past::before { background: #71717A; }
+
+/* dark page: the reading part uses the colours of the film part */
+[data-variant="dunkel"] {
+  --paper-bg: #0A0A0B; --paper-soft: #151517; --paper-line: #2E2E33;
+  --ink: #F4F4F5; --ink-2: #A1A1AA; --link: #F4F4F5;
+}
+[data-variant="dunkel"] .paper { color-scheme: dark; }
+[data-variant="dunkel"] ::selection { background: var(--film-text); color: var(--film-bg); }
+[data-variant="dunkel"] .figure-frame { background: #fff; border-style: solid; color: #5A5C6E; }
+[data-variant="dunkel"] figure img { background: #fff; border-radius: 4px; padding: 16px; }
+[data-variant="dunkel"] .strip button.is-past::before { background: #71717A; }
+</style>
+</head>
+<body>
+<a class="skip" href="#abstract">Skip to the abstract</a>
+
+<!-- ================================================= film zone ================================================= -->
+<div class="film" id="top">
+  <header class="hero">
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <nav class="hero-nav" aria-label="Sections">
+        <a href="#trailer">Trailer</a>
+        <a href="#abstract">Abstract</a>
+        <a href="#demo">Demo video</a>
+        <a href="#model">Model</a>
+        <a href="#code">Code</a>
+      </nav>
+      <h1 class="hero-title">
+        <span class="wordmark-box">
+          <span class="rule rule-top" aria-hidden="true"></span>
+          <span class="wordmark">MinPose</span>
+          <span class="rule rule-bottom" aria-hidden="true"></span>
+        </span>
+        <span class="visually-hidden">: </span>
+        <span class="hero-sub">A lightweight keypoint classifier for <span class="nb">cross-domain</span> violence detection in public spaces</span>
+      </h1>
+      <p class="hero-note">Anonymous authors &middot; Manuscript under review</p>
+    </div>
+    <a class="hero-next" href="#trailer" aria-label="Go to the trailer">
+      <span>Trailer</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      <i class="mouse" aria-hidden="true"></i>
+    </a>
+  </header>
+
+  <section class="screen" id="trailer" aria-label="Trailer">
+    <div class="screen-inner">
+      <div class="player">
+        <!-- final page:
+        <video controls preload="metadata" playsinline poster="assets/trailer_poster.jpg">
+          <source src="videos/minpose_trailer.mp4" type="video/mp4">
+        </video> -->
+        <div class="placeholder">
+          <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="28" cy="28" r="27"/><path d="M23 18l15 10-15 10z" stroke-linejoin="round"/></svg>
+          <span><strong>Trailer</strong><br>The video will be added soon.</span>
+        </div>
+      </div>
+      <p class="caption">Trailer &middot; 1 minute &middot; no sound</p>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================= paper zone ================================================ -->
+<div class="paper">
+  <nav class="bar" aria-label="Page">
+    <div class="bar-inner">
+      <a class="bar-mark" href="#top">MinPose</a>
+      <div class="bar-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#demo">Demo video</a>
+        <a href="#model">Model</a>
+        <a href="#code">Code</a>
+      </div>
+      <span class="chip">Code: to be released upon acceptance</span>
+    </div>
+  </nav>
+
+  <main>
+    <section id="abstract">
+      <div class="text">
+        <h2>Abstract</h2>
+        
+        <p class="abstract">Violence in public spaces such as streets, shops, parking lots, buses or trains can go unnoticed although cameras record it. Automatic detection could direct the attention of operators to such incidents. However, video models that process full images also receive faces, clothing and other identifying details. We propose MinPose, a lightweight classifier with 0.3 million parameters that detects violence from body keypoints only. The camera frames can therefore be discarded after pose estimation, which supports data minimization. MinPose combines the movement of each person over time with statistics over body poses and the distances between persons. We compare it with six skeleton networks, seven RGB networks and three vision-language models (VLMs) on eleven datasets with staged and real incidents in terms of accuracy, transfer capabilities and resource requirements. Among the trained models, MinPose achieves the highest balanced accuracy on datasets not seen during training. Over 110 cross-domain pairs, it achieves 69.00% compared to 64.66% for MViTv2-S, the best RGB network. In leave-one-dataset-out (LODO) evaluation, it achieves 76.63%. The VLMs achieve higher accuracy without task-specific training but need far more memory and energy. Pose estimation accounts for most of the energy of the keypoint pipeline, and smaller pose estimators reduce it with a small loss in accuracy. Our results show that data minimization and accurate violence detection are compatible, and they guide the selection of detectors for privacy-sensitive deployments.</p>
+      </div>
+    </section>
+
+    <section id="demo">
+      <div class="text"><h2>Demo video</h2></div>
+      <div class="wide">
+        <div class="player" id="demo-player">
+          <!-- final page:
+          <video id="demo-video" controls preload="metadata" playsinline poster="assets/demo_poster.jpg">
+            <source src="videos/minpose_demo.mp4" type="video/mp4">
+          </video> -->
+          <div class="placeholder">
+            <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="28" cy="28" r="27"/><path d="M23 18l15 10-15 10z" stroke-linejoin="round"/></svg>
+            <span><strong id="demo-label">Demo video</strong><br>The video will be added soon.</span>
+          </div>
+        </div>
+        <!-- chapter strip: one segment per chapter, width = duration (--d in seconds). Mouse shortcut only, the list
+             below is the accessible control. -->
+        <div class="strip" aria-hidden="true">
+          <button tabindex="-1" data-t="0" style="--d:7" title="0:00 Title"></button>
+          <button tabindex="-1" data-t="7" style="--d:38" title="0:07 Motivation"></button>
+          <button tabindex="-1" data-t="45" style="--d:32" title="0:45 Only keypoints as input"></button>
+          <button tabindex="-1" data-t="77" style="--d:27.8" title="1:17 How MinPose works"></button>
+          <button tabindex="-1" data-t="104.8" style="--d:23.6" title="1:45 MinPose over eleven datasets"></button>
+          <button tabindex="-1" data-t="128.4" style="--d:64.3" title="2:08 Example: trained on VID, tested on CHAD-S"></button>
+          <button tabindex="-1" data-t="192.7" style="--d:62.2" title="3:13 Example: trained on BOSS-S, tested on VID"></button>
+          <button tabindex="-1" data-t="254.9" style="--d:19.7" title="4:15 Leave-one-dataset-out"></button>
+          <button tabindex="-1" data-t="274.6" style="--d:48.3" title="4:35 Example: BOSS-S left out of training"></button>
+          <button tabindex="-1" data-t="322.9" style="--d:23.8" title="5:23 Keypoints in units of body size"></button>
+          <button tabindex="-1" data-t="346.7" style="--d:20" title="5:47 Comparison with RGB and skeleton models"></button>
+          <button tabindex="-1" data-t="366.7" style="--d:47.9" title="6:07 Cameras that output keypoints"></button>
+          <button tabindex="-1" data-t="414.6" style="--d:45.4" title="6:55 Conclusion"></button>
+        </div>
+        <p class="caption">Supplementary video (7:40 minutes, no sound). It shows how MinPose works and how it
+          transfers between datasets, with test clips and the predictions of the trained models. Real incidents are
+          shown blurred or as keypoints only.</p>
+
+        <div class="chapters" id="chapters">
+          <div>
+            <h3>Context</h3>
+            <ol>
+              <li><a href="#demo" data-t="7"><span class="time">0:07</span><span>Motivation</span></a></li>
+              <li><a href="#demo" data-t="45"><span class="time">0:45</span><span>Only keypoints as input</span></a></li>
+            </ol>
+          </div>
+          <div>
+            <h3>Content</h3>
+            <ol class="two">
+              <li><a href="#demo" data-t="77"><span class="time">1:17</span><span>How MinPose works</span></a></li>
+              <li><a href="#demo" data-t="104.8"><span class="time">1:45</span><span>MinPose over eleven datasets</span></a></li>
+              <li><a href="#demo" data-t="128.4"><span class="time">2:08</span><span>Example: trained on VID, tested on CHAD-S</span></a></li>
+              <li><a href="#demo" data-t="192.7"><span class="time">3:13</span><span>Example: trained on BOSS-S, tested on VID</span></a></li>
+              <li><a href="#demo" data-t="254.9"><span class="time">4:15</span><span>Leave-one-dataset-out</span></a></li>
+              <li><a href="#demo" data-t="274.6"><span class="time">4:35</span><span>Example: BOSS-S left out of training</span></a></li>
+              <li><a href="#demo" data-t="322.9"><span class="time">5:23</span><span>Keypoints in units of body size</span></a></li>
+              <li><a href="#demo" data-t="346.7"><span class="time">5:47</span><span>Comparison with RGB and skeleton models</span></a></li>
+              <li><a href="#demo" data-t="366.7"><span class="time">6:07</span><span>Cameras that output keypoints</span></a></li>
+            </ol>
+          </div>
+          <div>
+            <h3>Conclusion</h3>
+            <ol>
+              <li><a href="#demo" data-t="414.6"><span class="time">6:55</span><span>Conclusion</span></a></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="model">
+      <div class="text"><h2>Model</h2></div>
+      <figure class="wide">
+        <a href="assets/minpose_architecture.png"><img src="assets/minpose_architecture.png" loading="lazy" alt="Architecture of MinPose: input encoding, sequence branch, statistics branch and fusion"></a>
+        <figcaption>Architecture of MinPose. The input encoding has no learned parameters. The sequence branch follows
+          each person over time, the statistics branch summarizes body poses and the distances between persons, and a
+          small transformer fuses both branches into the probability of violence for each window.</figcaption>
+      </figure>
+    </section>
+
+    <section id="code">
+      <div class="text">
+        <h2>Code and citation</h2>
+        <div class="note-grid">
+          <div class="box">
+            <h3>Code</h3>
+            <p>The code, the trained models and the evaluation protocol will be released upon acceptance.</p>
+          </div>
+          <div class="box">
+            <div class="box-head"><h3>BibTeX</h3><button class="copy" type="button" data-copy="bibtex">Copy</button></div>
+<pre id="bibtex">@unpublished{minpose,
+  title  = {MinPose: A lightweight keypoint
+            classifier for cross-domain violence
+            detection in public spaces},
+  author = {Anonymous},
+  note   = {Manuscript under review},
+  year   = {2026}
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="credits">
+  <div class="credits-inner">
+    <span class="bar-mark">MinPose</span>
+    <span>This page is anonymized for double-blind review.</span>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script>
+/* Small vanilla script, no library. (1) chapters: seek and mark the current chapter, (2) copy button,
+   (3) variant B only: drifting dots in the hero. The page works without it. */
+(function () {
+  "use strict";
+  var video = document.getElementById("demo-video");                 // null while the videos are missing
+  var label = document.getElementById("demo-label");
+  var links = [].slice.call(document.querySelectorAll("#chapters a[data-t]"));
+  var segs = [].slice.call(document.querySelectorAll(".strip button[data-t]"));
+
+  function mark(time) {
+    var current = -1;
+    segs.forEach(function (s, i) { if (parseFloat(s.dataset.t) <= time + 0.05) current = i; });
+    segs.forEach(function (s, i) { s.classList.toggle("is-active", i === current); s.classList.toggle("is-past", i < current); });
+    var t0 = current >= 0 ? segs[current].dataset.t : null;
+    links.forEach(function (a) {
+      var on = a.dataset.t === t0;
+      a.classList.toggle("is-active", on);
+      if (on) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); }
+    });
+  }
+  function go(el) {
+    var t = parseFloat(el.dataset.t);
+    if (video) { video.currentTime = t; var p = video.play(); if (p && p.catch) { p.catch(function () {}); } }
+    else if (label) { label.textContent = el.title || (el.firstElementChild.textContent + " " + el.lastElementChild.textContent); }
+    mark(t);
+  }
+  links.concat(segs).forEach(function (el) {
+    el.addEventListener("click", function (e) { e.preventDefault(); go(el); });
+  });
+  if (video) { video.addEventListener("timeupdate", function () { mark(video.currentTime); }); }
+
+  [].slice.call(document.querySelectorAll("[data-copy]")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = document.getElementById(btn.dataset.copy).textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1600);
+        });
+      }
+    });
+  });
+
+  /* Variant B: dots as on the reference page. Not part of the recommended design. */
+  if (document.documentElement.dataset.variant === "kino") {
+    var cv = document.getElementById("stars"), ctx = cv.getContext("2d"), dots = [], raf = 0, visible = true;
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function size() {
+      var r = window.devicePixelRatio || 1;
+      cv.width = cv.clientWidth * r; cv.height = cv.clientHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+      dots = [];
+      for (var i = 0; i < 90; i++) {
+        dots.push({ x: Math.random() * cv.clientWidth, y: Math.random() * cv.clientHeight, r: 0.4 + Math.random() * 1.1,
+                    a: 0.15 + Math.random() * 0.55, vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.12 });
+      }
+    }
+    function draw() {
+      ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
+      dots.forEach(function (d) {
+        d.x = (d.x + d.vx + cv.clientWidth) % cv.clientWidth; d.y = (d.y + d.vy + cv.clientHeight) % cv.clientHeight;
+        ctx.globalAlpha = d.a; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.2832); ctx.fill();
+      });
+      if (!still && visible) { raf = requestAnimationFrame(draw); }
+    }
+    size(); draw();
+    window.addEventListener("resize", function () { cancelAnimationFrame(raf); size(); draw(); });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) {
+        var was = visible; visible = en[0].isIntersecting;
+        if (visible && !was && !still) { draw(); }
+      }).observe(cv);
+    }
+  }
+})();
+</script>
+</body>
+</html>
