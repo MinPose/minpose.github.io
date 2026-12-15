@@ -500,16 +500,17 @@ figure.fig-pareto img { max-width: var(--w-media); }
     </section>
 
     <section id="results">
-      <div class="text"><h2>Accuracy and energy</h2></div>
+      <div class="text"><h2>Accuracy and memory</h2></div>
       <figure class="wide fig-pareto">
-        <a href="assets/pareto_energy_dark.png"><img class="on-dark" src="assets/pareto_energy_dark.png" width="1791" height="1035" loading="lazy" alt="Balanced accuracy against the energy per clip on a Jetson AGX Thor for MinPose, RGB networks, skeleton models and zero-shot VLMs, with the Pareto front"></a>
-        <figcaption>Balanced accuracy against the energy per clip on a Jetson AGX Thor, with the energy on a logarithmic
-          scale. (a) Leave-one-dataset-out (LODO) mean over the eleven held-out datasets. (b) Cross-domain mean over the
-          110 transfers from one training dataset to another test dataset. The energy covers the whole module, net of
-          idle power, and the complete path at batch size one, including pose extraction for the skeleton models. The
-          dashed line marks the Pareto front of all models. For each energy budget, it gives the highest accuracy of a
-          model that needs at most this energy. The vertical bars give the standard deviation over five seeds. Since
-          the zero-shot VLMs are deterministic, they have no bars.</figcaption>
+        <a href="assets/pareto_memory_dark.png"><img class="on-dark" src="assets/pareto_memory_dark.png" width="1791" height="1035" loading="lazy" alt="Balanced accuracy against the peak memory on a Jetson AGX Thor for MinPose, RGB networks, skeleton models and zero-shot VLMs, with the Pareto front"></a>
+        <figcaption>Balanced accuracy against the peak memory of the complete path on a Jetson AGX Thor at batch size
+          one, with the memory on a logarithmic scale. (a) Leave-one-dataset-out (LODO) mean over the eleven held-out
+          datasets. (b) Cross-domain mean over the 110 transfers from one training dataset to another test dataset. For
+          the skeleton models, the memory is the sum of the pose estimator and the classifier. MinPose is shown with
+          YOLO11n-pose at 640 pixels and with YOLO11m-pose at 960 pixels, the other skeleton models with YOLO11m-pose at
+          960 pixels. Zero-shot VLMs use the mean test accuracy. The dashed line marks the Pareto front of all models
+          with respect to memory. The vertical bars give the standard deviation over five seeds. Since the zero-shot
+          VLMs are deterministic, they have no bars.</figcaption>
       </figure>
     </section>
 
