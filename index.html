@@ -349,6 +349,10 @@ figure img { display: block; width: 100%; max-width: 40rem; height: auto; margin
 [data-variant="dunkel"] .figure-frame { background: #fff; border-style: solid; color: #5A5C6E; }
 [data-variant="dunkel"] figure img { background: #fff; border-radius: 4px; padding: 16px; }
 [data-variant="dunkel"] .strip button.is-past::before { background: #71717A; }
+/* figures drawn for the dark page (black background, white text) need no white card */
+[data-variant="dunkel"] figure img.on-dark { background: none; padding: 0; border-radius: 0; }
+figure.fig-arch img { max-width: 50rem; }
+figure.fig-pareto img { max-width: var(--w-media); }
 </style>
 </head>
 <body>
@@ -364,6 +368,7 @@ figure img { display: block; width: 100%; max-width: 40rem; height: auto; margin
         <a href="#abstract">Abstract</a>
         <a href="#demo">Demo video</a>
         <a href="#model">Model</a>
+        <a href="#results">Results</a>
         <a href="#code">Code</a>
       </nav>
       <h1 class="hero-title">
@@ -405,6 +410,7 @@ figure img { display: block; width: 100%; max-width: 40rem; height: auto; margin
         <a href="#abstract">Abstract</a>
         <a href="#demo">Demo video</a>
         <a href="#model">Model</a>
+        <a href="#results">Results</a>
         <a href="#code">Code</a>
       </div>
       <span class="chip">Code: to be released upon acceptance</span>
@@ -485,11 +491,25 @@ figure img { display: block; width: 100%; max-width: 40rem; height: auto; margin
 
     <section id="model">
       <div class="text"><h2>Model</h2></div>
-      <figure class="wide">
-        <a href="assets/minpose_architecture.png"><img src="assets/minpose_architecture.png" loading="lazy" alt="Architecture of MinPose: input encoding, sequence branch, statistics branch and fusion"></a>
+      <figure class="wide fig-arch">
+        <a href="assets/minpose_architecture_dark.png"><img class="on-dark" src="assets/minpose_architecture_dark.png" width="1849" height="2579" loading="lazy" alt="Architecture of MinPose: input encoding, sequence branch, statistics branch and fusion"></a>
         <figcaption>Architecture of MinPose. The input encoding has no learned parameters. The sequence branch follows
           each person over time, the statistics branch summarizes body poses and the distances between persons, and a
           small transformer fuses both branches into the probability of violence for each window.</figcaption>
+      </figure>
+    </section>
+
+    <section id="results">
+      <div class="text"><h2>Accuracy and energy</h2></div>
+      <figure class="wide fig-pareto">
+        <a href="assets/pareto_energy_dark.png"><img class="on-dark" src="assets/pareto_energy_dark.png" width="1791" height="1035" loading="lazy" alt="Balanced accuracy against the energy per clip on a Jetson AGX Thor for MinPose, RGB networks, skeleton models and zero-shot VLMs, with the Pareto front"></a>
+        <figcaption>Balanced accuracy against the energy per clip on a Jetson AGX Thor, with the energy on a logarithmic
+          scale. (a) Leave-one-dataset-out (LODO) mean over the eleven held-out datasets. (b) Cross-domain mean over the
+          110 transfers from one training dataset to another test dataset. The energy covers the whole module, net of
+          idle power, and the complete path at batch size one, including pose extraction for the skeleton models. The
+          dashed line marks the Pareto front of all models. For each energy budget, it gives the highest accuracy of a
+          model that needs at most this energy. The vertical bars give the standard deviation over five seeds. Since
+          the zero-shot VLMs are deterministic, they have no bars.</figcaption>
       </figure>
     </section>
 
